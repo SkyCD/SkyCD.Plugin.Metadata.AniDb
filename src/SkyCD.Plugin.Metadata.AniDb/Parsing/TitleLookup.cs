@@ -13,6 +13,10 @@ namespace SkyCD.Plugin.OnlineMetadata.Parsing;
 /// <summary>Resolves exact title searches to a single provider detail page before parsing metadata.</summary>
 internal static class TitleLookup
 {
+    public static Dictionary<string, string> ReadTextProperties(IDictionary<string, object> properties) =>
+        properties.Where(pair => pair.Value is string)
+            .ToDictionary(pair => pair.Key, pair => (string)pair.Value, StringComparer.OrdinalIgnoreCase);
+
     public static string? ReadQuery(MetadataTarget target, IDictionary<string, string>? properties) =>
         target.Kind == MetadataTargetKind.Text ? target.Value
             : properties?.TryGetValue("Query", out var query) == true ? query : null;
@@ -76,7 +80,8 @@ internal static class TitleLookup
 
     public static async Task<MetadataGatheringResult> GatherAsync(
         IHttpClient http, string sourceId, string? url, string? query, string[] hosts, Func<Uri, string?> detailUrl,
-        Action<string, Dictionary<string, string>> parse, CancellationToken cancellationToken)
+        Action<string, Dictionary<string, string>> parse, IDictionary<string, object> properties,
+        CancellationToken cancellationToken)
     {
         if (url is null)
             return MetadataGatheringResult.Failure(sourceId, null, "the source cannot serve this request");
@@ -101,9 +106,13 @@ internal static class TitleLookup
             if (isSearch && !facts.ContainsKey("Title"))
                 return MetadataGatheringResult.Failure(sourceId, url, "the detail page did not provide a title");
 
-            return facts.Count == 0
-                ? MetadataGatheringResult.Failure(sourceId, url, "the detail page did not provide metadata facts")
-                : MetadataGatheringResult.Success(sourceId, url, facts);
+            if (facts.Count == 0)
+                return MetadataGatheringResult.Failure(sourceId, url, "the detail page did not provide metadata facts");
+
+            foreach (var (key, value) in facts)
+                properties[key] = value;
+
+            return MetadataGatheringResult.Success(sourceId, url);
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
