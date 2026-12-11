@@ -1,3 +1,4 @@
+using SkyCD.Plugin.Metadata.AniDb.Exceptions;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -84,7 +85,7 @@ internal static class TitleLookup
         CancellationToken cancellationToken)
     {
         if (url is null)
-            return MetadataGatheringResult.Failure(sourceId, null, "the source cannot serve this request");
+            throw new UnsupportedLookupException();
 
         try
         {
@@ -95,7 +96,7 @@ internal static class TitleLookup
             {
                 var match = FindExactDetailUrl(body, requestUri, query, hosts, detailUrl);
                 if (match is null)
-                    return MetadataGatheringResult.Failure(sourceId, url, "the search found no unique exact title match");
+                    throw new NoUniqueTitleMatchException(url);
 
                 url = match;
                 body = await http.GetStringAsync(new Uri(url), cancellationToken).ConfigureAwait(false);
@@ -104,10 +105,10 @@ internal static class TitleLookup
             var facts = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
             parse(body, facts);
             if (isSearch && !facts.ContainsKey("Title"))
-                return MetadataGatheringResult.Failure(sourceId, url, "the detail page did not provide a title");
+                throw new MissingDetailTitleException(url);
 
             if (facts.Count == 0)
-                return MetadataGatheringResult.Failure(sourceId, url, "the detail page did not provide metadata facts");
+                throw new MissingDetailFactsException(url);
 
             foreach (var (key, value) in facts)
                 properties[key] = value;
@@ -118,9 +119,9 @@ internal static class TitleLookup
         {
             throw;
         }
-        catch (Exception exception)
+        catch (Exception exception) when (exception is not MetadataLookupException)
         {
-            return MetadataGatheringResult.Failure(sourceId, url, $"{exception.GetType().Name}: {exception.Message}");
+            throw new LookupRequestFailedException(url, exception);
         }
     }
 
