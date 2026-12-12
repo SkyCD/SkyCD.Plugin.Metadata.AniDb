@@ -18,10 +18,6 @@
         <PackageReadmeFile>README.md</PackageReadmeFile>
     </PropertyGroup>
     <ItemGroup>
-        <!-- Shared online metadata parsing; the same MIT parser the GenDesc and DiskExplorer plugins use. -->
-        <PackageReference Include="AngleSharp" Version="1.10.4"/>
-    </ItemGroup>
-    <ItemGroup>
         <AssemblyMetadata Include="AuthorUrl" Value="https://github.com/SkyCD/SkyCD.Plugin.Metadata.AniDb"/>
         <None Include="../../README.md;../../LICENSE" Pack="true" PackagePath=""/>
         <EmbeddedResource Include="Assets/icon.ico" LogicalName="SkyCD.Plugin.Icon.ico"/>

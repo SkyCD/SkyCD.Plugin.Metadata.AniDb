@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<anime id="22">
+  <type>TV Series</type>
+  <episodecount>26</episodecount>
+  <startdate>1995-10-04</startdate>
+  <titles>
+    <title xml:lang="x-jat" type="main">Shinseiki Evangelion</title>
+    <title xml:lang="en" type="official">Neon Genesis Evangelion</title>
+  </titles>
+  <creators>
+    <name type="Direction">Anno Hideaki</name>
+    <name type="Animation Work">Gainax</name>
+  </creators>
+  <description>A story about giant cyborgs.</description>
+  <episodes>
+    <episode><epno type="1">1</epno><length>24</length></episode>
+    <episode><epno type="1">2</epno><length>24</length></episode>
+    <episode><epno type="2">S1</epno><length>6</length></episode>
+  </episodes>
+</anime>
