@@ -13,10 +13,8 @@ exceptions:
 window:
   options:
     group: "Papildiniai"
-    title: "Anime informacija iš AniDB"
     description: "SkyCD gali atsisiųsti serijų skaičių, studijų pavadinimus ir aprašymus iš AniDB."
     connection:
-      title: "AniDB sąranka"
       hint: "Jei dar neturite kliento, prisijunkite prie AniDB ir {0} savo paskyroje. Tada įveskite kliento vardą bei versiją ir pasirinkite „Įrašyti“."
       registration_link: "užregistruokite HTTP API klientą"
       client_name: "Kliento vardas"

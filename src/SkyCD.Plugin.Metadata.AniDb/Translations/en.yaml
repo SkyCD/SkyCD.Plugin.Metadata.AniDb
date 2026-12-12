@@ -13,10 +13,8 @@ exceptions:
 window:
   options:
     group: "Plugins"
-    title: "Anime details from AniDB"
     description: "SkyCD can download episode counts, studios, and summaries from AniDB."
     connection:
-      title: "Set up AniDB"
       hint: "Sign in to AniDB, then {0} if you don’t already have one. Enter your client’s name and version below and select Save."
       registration_link: "register an HTTP API client"
       client_name: "Client name"

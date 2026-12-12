@@ -27,24 +27,19 @@ public sealed class AniDbConfigurationPlugin(ITranslationProvider translations) 
         return Task.FromResult(new PluginConfigurationPage(() =>
         {
             var content = new StackPanel();
-            content.Bind(StackPanel.SpacingProperty, new DynamicResourceExtension("SkySpaceLg"));
-            var overview = new StackPanel();
-            overview.Bind(StackPanel.SpacingProperty, new DynamicResourceExtension("SkySpaceXs"));
-            overview.Children.Add(Heading("window.options.title", "h1"));
-            overview.Children.Add(Description("window.options.description"));
-            content.Children.Add(overview);
-
-            var setup = new StackPanel();
-            setup.Bind(StackPanel.SpacingProperty, new DynamicResourceExtension("SkySpaceSm"));
-            setup.Children.Add(Heading("window.options.connection.title", "h2"));
-            setup.Children.Add(RegistrationInstructions());
+            content.Bind(StackPanel.SpacingProperty, new DynamicResourceExtension("SkySpaceSm"));
+            content.Children.Add(new TextBlock
+            {
+                Text = translations.Get("window.options.description"),
+                TextWrapping = TextWrapping.Wrap
+            });
+            content.Children.Add(RegistrationInstructions());
             var fields = new Grid { ColumnDefinitions = new("Auto,*,*"), RowDefinitions = new("Auto,Auto") };
             fields.Bind(Grid.ColumnSpacingProperty, new DynamicResourceExtension("SkySpaceMd"));
             fields.Bind(Grid.RowSpacingProperty, new DynamicResourceExtension("SkySpaceSm"));
             AddField(fields, 0, translations.Get("window.options.connection.client_name"), settings, AniDbClientSettings.NameKey);
             AddField(fields, 1, translations.Get("window.options.connection.client_version"), settings, AniDbClientSettings.VersionKey);
-            setup.Children.Add(fields);
-            content.Children.Add(setup);
+            content.Children.Add(fields);
             return new ScrollViewer { Content = content };
         }, token =>
         {
@@ -88,16 +83,6 @@ public sealed class AniDbConfigurationPlugin(ITranslationProvider translations) 
             ]
         };
     }
-
-    private TextBlock Heading(string key, string style)
-    {
-        var heading = Description(key);
-        heading.Classes.Add(style);
-        return heading;
-    }
-
-    private TextBlock Description(string key) =>
-        new() { Text = translations.Get(key), TextWrapping = TextWrapping.Wrap };
 
     private static void AddField(Grid fields, int row, string label, Dictionary<string, string?> settings, string key)
     {
