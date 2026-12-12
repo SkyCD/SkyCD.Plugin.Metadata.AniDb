@@ -221,10 +221,25 @@ public class AniDbMetadataPluginTests
     }
 
     [Fact]
-    public async Task MissingClientRegistrationFailsBeforeRequest()
+    public async Task FreshInstallUsesTheRegisteredSkyCdClient()
+    {
+        var http = new StubMetadataHttpClient(OnlineMetadataFixtures.Read("anidb-anime.xml"));
+        var plugin = new AniDbMetadataPlugin(http, new RecordingTranslationRegistry());
+        plugin.ApplySettings(new Dictionary<string, string?>());
+        var properties = OnlineMetadataTestRequest.VideoProperties();
+
+        await plugin.GatherAsync(MetadataTarget.Url("https://anidb.net/anime/22"), properties, CancellationToken.None);
+
+        Assert.Contains("client=skycd&clientver=1", Assert.Single(http.Requested));
+        Assert.Equal("Neon Genesis Evangelion", properties["Title"]);
+    }
+
+    [Fact]
+    public async Task IncompleteClientOverrideFailsBeforeRequest()
     {
         var http = new StubMetadataHttpClient("");
         var plugin = new AniDbMetadataPlugin(http, new RecordingTranslationRegistry());
+        plugin.ApplySettings(new Dictionary<string, string?> { ["client_name"] = "custom-client" });
         await Assert.ThrowsAsync<AniDbClientRequiredException>(() => plugin
             .GatherAsync(MetadataTarget.Url("https://anidb.net/anime/1"),
                 OnlineMetadataTestRequest.VideoProperties(), CancellationToken.None));

@@ -28,7 +28,7 @@ public sealed class AniDbMetadataPlugin : IProvidesMetadataSuggestions, IPluginS
 
     private readonly AniDbApi api;
     private readonly AniDbTitleIndex titleIndex;
-    private volatile AniDbClientSettings? clientSettings;
+    private volatile AniDbClientSettings? clientSettings = AniDbClientSettings.Default;
 
     public AniDbMetadataPlugin(IHttpClient http, ITranslationRegistry registry)
     {

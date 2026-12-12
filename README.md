@@ -10,7 +10,7 @@ Enable the OpenSubtitles plugin for automatic catalog enrichment.
 
 For title suggestions, SkyCD looks up exact titles and aliases in the [AniDB title dump](https://anidb.net/api/anime-titles.xml.gz). It keeps the title index in memory for 24 hours. An ambiguous match requires confirmation.
 
-To retrieve metadata for a confirmed ID or an anime URL, [register an HTTP API client with AniDB](https://anidb.net/software/add). Open **Options → AniDB**, enter the registered client name and numeric version, and save. The [AniDB HTTP API](https://wiki.anidb.net/HTTP_API_Definition) uses the registered name and version and requires no account password.
+SkyCD uses its registered HTTP API client to retrieve metadata for a confirmed ID or anime URL. Use **Options → Plugins → AniDB → Test** to check the connection. To use a different [registered AniDB client](https://anidb.net/software/add), enter its name and numeric version in Options. Clear both fields to restore the default.
 
 ## Build and test
 

@@ -15,7 +15,7 @@ window:
     group: "Papildiniai"
     description: "SkyCD gali atsisiųsti serijų skaičių, studijų pavadinimus ir aprašymus iš AniDB."
     connection:
-      hint: "Jei dar neturite kliento, prisijunkite prie AniDB ir {0} savo paskyroje. Tada įveskite kliento vardą bei versiją. Pasirinkite „Tikrinti“, tada „Įrašyti“."
+      hint: "SkyCD naudoja savo registruotą AniDB klientą. Pasirinkite „Tikrinti“, kad patikrintumėte ryšį. Jei norite naudoti savo klientą, {0} AniDB svetainėje, tada įveskite jo vardą bei versiją ir pasirinkite „Įrašyti“. Išvalykite abu laukus, kad atkurtumėte numatytuosius nustatymus."
       registration_link: "užregistruokite HTTP API klientą"
       client_name: "Kliento vardas"
       client_version: "Kliento versija"
@@ -27,9 +27,9 @@ dialog:
     title: "AniDB ryšio patikra"
 message:
   options:
-    invalid_client: "Įveskite kliento vardą ir teigiamą sveikąjį versijos numerį arba išvalykite abu laukus."
+    invalid_client: "Įveskite kliento vardą ir teigiamą sveikąjį versijos numerį arba išvalykite abu laukus, kad atkurtumėte numatytuosius nustatymus."
   test:
-    missing_client: "Norėdami patikrinti ryšį, įveskite kliento vardą ir teigiamą sveikąjį versijos numerį."
+    missing_client: "Įveskite kliento vardą ir teigiamą sveikąjį versijos numerį arba išvalykite abu laukus, kad patikrintumėte numatytąjį klientą."
     succeeded: "AniDB priėmė klientą ir grąžino anime informaciją."
     rejected: "AniDB atmetė užklausą. Patikrinkite kliento vardą bei versiją ir bandykite dar kartą."
     rate_limit: "Pasiekta AniDB užklausų riba. Šiek tiek palaukite ir bandykite dar kartą."

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Threading;
 using System.Threading.Tasks;
 using Avalonia.Automation;
@@ -30,6 +31,12 @@ public sealed class AniDbConfigurationPlugin(ITranslationProvider translations, 
     {
         cancellationToken.ThrowIfCancellationRequested();
         var settings = new Dictionary<string, string?>(request.CurrentSettings);
+        if (AniDbClientSettings.Read(settings) == AniDbClientSettings.Default)
+        {
+            settings[AniDbClientSettings.NameKey] = AniDbClientSettings.Default.Name;
+            settings[AniDbClientSettings.VersionKey] = AniDbClientSettings.Default.Version.ToString(CultureInfo.InvariantCulture);
+        }
+
         var lifetime = new CancellationTokenSource();
         var pageToken = lifetime.Token;
         return Task.FromResult(new PluginConfigurationPage(() =>
@@ -100,14 +107,19 @@ public sealed class AniDbConfigurationPlugin(ITranslationProvider translations, 
         }, token =>
         {
             token.ThrowIfCancellationRequested();
-            var blank = string.IsNullOrWhiteSpace(settings.GetValueOrDefault(AniDbClientSettings.NameKey)) &&
-                string.IsNullOrWhiteSpace(settings.GetValueOrDefault(AniDbClientSettings.VersionKey));
-            var valid = blank || AniDbClientSettings.Read(settings) is not null;
+            var client = AniDbClientSettings.Read(settings);
+            var accepted = new Dictionary<string, string?>(settings);
+            if (client == AniDbClientSettings.Default)
+            {
+                accepted.Remove(AniDbClientSettings.NameKey);
+                accepted.Remove(AniDbClientSettings.VersionKey);
+            }
+
             return Task.FromResult(new PluginConfigurationResult
             {
-                Success = valid,
-                Settings = new Dictionary<string, string?>(settings),
-                Error = valid ? null : translations.Get("message.options.invalid_client")
+                Success = client is not null,
+                Settings = accepted,
+                Error = client is null ? translations.Get("message.options.invalid_client") : null
             });
         }, () =>
         {
