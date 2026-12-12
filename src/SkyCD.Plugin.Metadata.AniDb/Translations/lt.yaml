@@ -15,13 +15,10 @@ window:
     group: "Papildiniai"
     title: "Anime informacija iš AniDB"
     description: "SkyCD gali atsisiųsti serijų skaičių, studijų pavadinimus ir aprašymus iš AniDB."
-    registration:
-      title: "Užregistruokite AniDB klientą"
-      hint: "Prisijunkite prie AniDB ir užregistruokite HTTP API klientą. Jei jau turite klientą, toliau įveskite jo vardą ir versiją."
-      link: "Atverti AniDB kliento registraciją"
     connection:
-      title: "Susiekite SkyCD su AniDB"
-      hint: "Nukopijuokite vardą ir versiją iš AniDB kliento registracijos puslapio ir pasirinkite „Įrašyti“."
+      title: "AniDB sąranka"
+      hint: "Jei dar neturite kliento, prisijunkite prie AniDB ir {0} savo paskyroje. Tada įveskite kliento vardą bei versiją ir pasirinkite „Įrašyti“."
+      registration_link: "užregistruokite HTTP API klientą"
       client_name: "Kliento vardas"
       client_version: "Kliento versija"
 message:

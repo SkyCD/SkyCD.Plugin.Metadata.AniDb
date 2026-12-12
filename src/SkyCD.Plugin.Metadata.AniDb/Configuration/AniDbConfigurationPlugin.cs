@@ -4,6 +4,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Avalonia.Automation;
 using Avalonia.Controls;
+using Avalonia.Controls.Documents;
 using Avalonia.Markup.Xaml.MarkupExtensions;
 using Avalonia.Media;
 using SkyCD.SDK.Capabilities.Configuration;
@@ -35,28 +36,15 @@ public sealed class AniDbConfigurationPlugin(ITranslationProvider translations) 
 
             var setup = new StackPanel();
             setup.Bind(StackPanel.SpacingProperty, new DynamicResourceExtension("SkySpaceSm"));
-            setup.Children.Add(Heading("window.options.registration.title", "h2"));
-            setup.Children.Add(Description("window.options.registration.hint"));
-            var registrationLink = new HyperlinkButton
-            {
-                Content = translations.Get("window.options.registration.link"),
-                NavigateUri = new Uri("https://anidb.net/software/add")
-            };
-            registrationLink.Bind(HyperlinkButton.ForegroundProperty, new DynamicResourceExtension("ThemeForegroundBrush"));
-            setup.Children.Add(registrationLink);
-            content.Children.Add(setup);
-
-            var connection = new StackPanel();
-            connection.Bind(StackPanel.SpacingProperty, new DynamicResourceExtension("SkySpaceSm"));
-            connection.Children.Add(Heading("window.options.connection.title", "h2"));
-            connection.Children.Add(Description("window.options.connection.hint"));
+            setup.Children.Add(Heading("window.options.connection.title", "h2"));
+            setup.Children.Add(RegistrationInstructions());
             var fields = new Grid { ColumnDefinitions = new("Auto,*,*"), RowDefinitions = new("Auto,Auto") };
             fields.Bind(Grid.ColumnSpacingProperty, new DynamicResourceExtension("SkySpaceMd"));
             fields.Bind(Grid.RowSpacingProperty, new DynamicResourceExtension("SkySpaceSm"));
             AddField(fields, 0, translations.Get("window.options.connection.client_name"), settings, AniDbClientSettings.NameKey);
             AddField(fields, 1, translations.Get("window.options.connection.client_version"), settings, AniDbClientSettings.VersionKey);
-            connection.Children.Add(fields);
-            content.Children.Add(connection);
+            setup.Children.Add(fields);
+            content.Children.Add(setup);
             return new ScrollViewer { Content = content };
         }, token =>
         {
@@ -71,6 +59,34 @@ public sealed class AniDbConfigurationPlugin(ITranslationProvider translations) 
                 Error = valid ? null : translations.Get("message.options.invalid_client")
             });
         }));
+    }
+
+    private TextBlock RegistrationInstructions()
+    {
+        const string linkMarker = "{0}";
+        var instructions = translations.Get("window.options.connection.hint");
+        var linkIndex = instructions.IndexOf(linkMarker, StringComparison.Ordinal);
+        if (linkIndex < 0)
+            return new TextBlock { Text = instructions, TextWrapping = TextWrapping.Wrap };
+
+        var link = new HyperlinkButton
+        {
+            Content = translations.Get("window.options.connection.registration_link"),
+            NavigateUri = new Uri("https://anidb.net/software/add"),
+            Padding = default
+        };
+        link.Bind(HyperlinkButton.ForegroundProperty, new DynamicResourceExtension("ThemeForegroundBrush"));
+
+        return new TextBlock
+        {
+            TextWrapping = TextWrapping.Wrap,
+            Inlines =
+            [
+                new Run(instructions[..linkIndex]),
+                new InlineUIContainer(link) { BaselineAlignment = BaselineAlignment.TextBottom },
+                new Run(instructions[(linkIndex + linkMarker.Length)..])
+            ]
+        };
     }
 
     private TextBlock Heading(string key, string style)
