@@ -22,12 +22,12 @@ public sealed class SharedHttpClientTests
         const string title = "Example";
         using var handler = new StubHandler
         {
-            ResponseBody = """<html><head><meta property="og:title" content="Example"></head></html>"""
+            ResponseBody = """<anime id="1"><titles><title type="main">Example</title></titles></anime>"""
         };
         using var client = new HttpClient(handler);
         var network = new TestNetworkAvailability(false);
         var http = new SharedHttpClient(client, TimeProvider.System, HostVersion, network);
-        var plugin = new AniDbMetadataPlugin(http, new RecordingTranslationRegistry());
+        var plugin = AniDbMetadataPluginTests.CreateConfiguredPlugin(http);
         var request = MetadataTarget.Url("https://anidb.net/anime/1");
         using var cancellation = new CancellationTokenSource();
 

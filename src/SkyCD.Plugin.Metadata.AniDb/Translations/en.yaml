@@ -5,8 +5,17 @@ exceptions:
         ani_db:
           exceptions:
             lookup_request_failed_exception: "The source could not complete the metadata lookup."
-            missing_detail_facts_exception: "The detail page did not provide metadata facts."
-            missing_detail_title_exception: "The detail page did not provide a title."
-            no_unique_title_match_exception: "The search found no unique exact title match."
+            missing_detail_facts_exception: "The AniDB record did not provide metadata facts."
             unsupported_lookup_exception: "The source cannot serve this request."
             video_mime_type_required_exception: "The source requires a video file with a resolved MIME type."
+            ani_db_client_required_exception: "Configure a registered AniDB HTTP API client in the AniDB Options page."
+            ani_db_response_exception: "AniDB rejected the request or returned an unexpected response."
+window:
+  options:
+    group: "Plugins"
+    client_name: "Client name"
+    client_version: "Client version"
+    registration_hint: "Enter the name and version of your registered AniDB HTTP API client."
+message:
+  options:
+    invalid_client: "Enter a client name and a positive whole-number version, or clear both fields."

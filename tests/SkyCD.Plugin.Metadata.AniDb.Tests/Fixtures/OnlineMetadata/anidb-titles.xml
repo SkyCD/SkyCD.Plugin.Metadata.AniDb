@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<animetitles>
+  <anime aid="1">
+    <title type="official" xml:lang="en">Crest of the Stars</title>
+    <title type="official" xml:lang="pl">Crest of the Stars</title>
+    <title type="main" xml:lang="x-jat">Seikai no Monshou</title>
+  </anime>
+  <anime aid="22">
+    <title type="main" xml:lang="x-jat">Shinseiki Evangelion</title>
+    <title type="official" xml:lang="en">Neon Genesis Evangelion</title>
+    <title type="short">Eva</title>
+  </anime>
+  <anime aid="9999">
+    <title type="main">Eva</title>
+  </anime>
+</animetitles>

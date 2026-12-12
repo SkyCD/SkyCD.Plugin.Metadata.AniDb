@@ -6,10 +6,16 @@ In SkyCD 3, open **Options → Plugins → Browse**, search for **AniDB Metadata
 
 Enable the OpenSubtitles plugin for automatic catalog enrichment.
 
+## AniDB access
+
+For title suggestions, SkyCD looks up exact titles and aliases in the [AniDB title dump](https://anidb.net/api/anime-titles.xml.gz). It keeps the title index in memory for 24 hours. An ambiguous match requires confirmation.
+
+To retrieve metadata for a confirmed ID or an anime URL, [register an HTTP API client with AniDB](https://anidb.net/software/add). Open **Options → AniDB**, enter the registered client name and numeric version, and save. The [AniDB HTTP API](https://wiki.anidb.net/HTTP_API_Definition) uses the registered name and version and requires no account password.
+
 ## Build and test
 
 Install the .NET 10 SDK and configure the SkyCD GitHub Packages source with a credential that has `read:packages` access.
-The integration tests use a pinned SkyCD host checkout. Set `SkyCDHostRoot` to use an existing checkout.
+The integration tests use the SkyCD host main branch. Set `SkyCDHostRoot` to use an existing checkout.
 
 ```sh
 git clone https://github.com/SkyCD/SkyCD.git .host/SkyCD
