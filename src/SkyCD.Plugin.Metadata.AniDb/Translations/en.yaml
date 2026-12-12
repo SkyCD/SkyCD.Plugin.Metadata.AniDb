@@ -15,10 +15,24 @@ window:
     group: "Plugins"
     description: "SkyCD can download episode counts, studios, and summaries from AniDB."
     connection:
-      hint: "Sign in to AniDB, then {0} if you don’t already have one. Enter your client’s name and version below and select Save."
+      hint: "Sign in to AniDB, then {0} if you don’t already have one. Enter your client’s name and version below. Select Test to check them, then select Save."
       registration_link: "register an HTTP API client"
       client_name: "Client name"
       client_version: "Client version"
+    test:
+      button: "Test"
+      action: "Testing the AniDB connection…"
+dialog:
+  test:
+    title: "AniDB test"
 message:
   options:
     invalid_client: "Enter a client name and a positive whole-number version, or clear both fields."
+  test:
+    missing_client: "Enter the client name and a positive whole-number version to test the connection."
+    succeeded: "AniDB accepted the client and returned anime details."
+    rejected: "AniDB rejected the request. Check the client name and version and try again."
+    rate_limit: "AniDB reported a rate limit. Wait before trying again."
+    network: "Could not reach AniDB. Check your connection and try again."
+    timeout: "The AniDB test timed out. Try again later."
+    failed: "AniDB did not return anime details. Try again later."
