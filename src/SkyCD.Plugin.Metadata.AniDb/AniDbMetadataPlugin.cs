@@ -1,3 +1,5 @@
+using SkyCD.Plugin.Metadata.AniDb.Configuration;
+using SkyCD.SDK.Capabilities.Configuration;
 using SkyCD.Plugin.Metadata.AniDb.Exceptions;
 using SkyCD.SDK.Localization;
 using SkyCD.SDK.Properties;
@@ -17,7 +19,7 @@ using SkyCD.Plugin.Metadata.AniDb.Sources;
 namespace SkyCD.Plugin.Metadata.AniDb;
 
 /// <summary>Finds anime titles in the AniDB title dump and retrieves records through the AniDB HTTP API.</summary>
-public sealed class AniDbMetadataPlugin : IProvidesMetadataSuggestions
+public sealed class AniDbMetadataPlugin : IProvidesMetadataSuggestions, IPluginSettingsConsumer
 {
     /// <summary>Stable source id shared with saved GenDesc settings and template variables.</summary>
     public const string SourceIdValue = "anidb";
@@ -26,26 +28,20 @@ public sealed class AniDbMetadataPlugin : IProvidesMetadataSuggestions
 
     private readonly AniDbApi api;
     private readonly AniDbTitleIndex titleIndex;
-    private readonly string? client;
-    private readonly int clientVersion;
+    private volatile AniDbClientSettings? clientSettings;
 
     public AniDbMetadataPlugin(IHttpClient http, ITranslationRegistry registry)
-        : this(http, registry, Environment.GetEnvironmentVariable("SKYCD_ANIDB_CLIENT"),
-            Environment.GetEnvironmentVariable("SKYCD_ANIDB_CLIENT_VERSION"))
-    {
-    }
-
-    internal AniDbMetadataPlugin(IHttpClient http, ITranslationRegistry registry, string? client, string? clientVersion)
     {
         ArgumentNullException.ThrowIfNull(http);
         api = new(http);
         titleIndex = new(api);
-        this.client = client?.Trim();
-        int.TryParse(clientVersion, NumberStyles.None, CultureInfo.InvariantCulture, out this.clientVersion);
         ArgumentNullException.ThrowIfNull(registry);
         registry.RegisterCatalog(new EmbeddedTranslationCatalog(typeof(AniDbMetadataPlugin).Assembly,
             "SkyCD.Plugin.Metadata.AniDb.Translations."));
     }
+
+    public void ApplySettings(IReadOnlyDictionary<string, string?> settings) =>
+        clientSettings = AniDbClientSettings.Read(settings);
 
     public string SourceId => SourceIdValue;
 
@@ -106,13 +102,13 @@ public sealed class AniDbMetadataPlugin : IProvidesMetadataSuggestions
         var textProperties = properties.Where(pair => pair.Value is string)
             .ToDictionary(pair => pair.Key, pair => (string)pair.Value, StringComparer.OrdinalIgnoreCase);
         var url = ResolveUrl(target, textProperties) ?? throw new UnsupportedLookupException();
-        if (string.IsNullOrEmpty(client) || clientVersion <= 0)
+        if (clientSettings is not { } client)
             throw new AniDbClientRequiredException(url);
 
         var id = ReadPathId(new Uri(url))!;
         try
         {
-            var anime = await api.ReadAnimeAsync(client, clientVersion, id, cancellationToken).ConfigureAwait(false);
+            var anime = await api.ReadAnimeAsync(client.Name, client.Version, id, cancellationToken).ConfigureAwait(false);
             if (anime.Name != "anime" || ReadId((string?)anime.Attribute("id")) != id)
                 throw new AniDbResponseException(url, anime.Name == "error" ? anime.Value.Trim() : string.Empty);
 

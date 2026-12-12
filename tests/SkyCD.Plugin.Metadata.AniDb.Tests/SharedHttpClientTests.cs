@@ -27,7 +27,7 @@ public sealed class SharedHttpClientTests
         using var client = new HttpClient(handler);
         var network = new TestNetworkAvailability(false);
         var http = new SharedHttpClient(client, TimeProvider.System, HostVersion, network);
-        var plugin = new AniDbMetadataPlugin(http, new RecordingTranslationRegistry(), "skycdtest", "1");
+        var plugin = AniDbMetadataPluginTests.CreateConfiguredPlugin(http);
         var request = MetadataTarget.Url("https://anidb.net/anime/1");
         using var cancellation = new CancellationTokenSource();
 

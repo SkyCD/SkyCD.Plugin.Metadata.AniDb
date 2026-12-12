@@ -8,5 +8,14 @@ exceptions:
             missing_detail_facts_exception: "Informacijos puslapyje nėra metaduomenų."
             unsupported_lookup_exception: "Šaltinis negali įvykdyti šios užklausos."
             video_mime_type_required_exception: "Šaltiniui reikia vaizdo failo, kurio MIME tipas nustatytas."
-            ani_db_client_required_exception: "Nustatykite registruotą AniDB HTTP API klientą naudodami SKYCD_ANIDB_CLIENT ir SKYCD_ANIDB_CLIENT_VERSION."
+            ani_db_client_required_exception: "Nustatykite registruotą AniDB HTTP API klientą AniDB parinkčių puslapyje."
             ani_db_response_exception: "AniDB atmetė užklausą arba grąžino netikėtą atsakymą."
+window:
+  options:
+    group: "Įskiepiai"
+    client_name: "Kliento vardas"
+    client_version: "Kliento versija"
+    registration_hint: "Įveskite registruoto AniDB HTTP API kliento vardą ir versiją."
+message:
+  options:
+    invalid_client: "Įveskite kliento vardą ir teigiamą sveikąjį versijos numerį arba išvalykite abu laukus."

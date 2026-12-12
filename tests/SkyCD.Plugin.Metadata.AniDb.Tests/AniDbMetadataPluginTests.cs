@@ -16,7 +16,14 @@ public class AniDbMetadataPluginTests
 {
     private const string ApiUrl = "http://api.anidb.net:9001/httpapi?request=anime&client=skycdtest&clientver=1&protover=1&aid=";
     private static AniDbMetadataPlugin Plugin(StubMetadataHttpClient? http = null) =>
-        new(http ?? new StubMetadataHttpClient(""), new RecordingTranslationRegistry(), "skycdtest", "1");
+        CreateConfiguredPlugin(http ?? new StubMetadataHttpClient(""));
+
+    internal static AniDbMetadataPlugin CreateConfiguredPlugin(SkyCD.SDK.Capabilities.Networking.IHttpClient http)
+    {
+        var plugin = new AniDbMetadataPlugin(http, new RecordingTranslationRegistry());
+        plugin.ApplySettings(new Dictionary<string, string?> { ["client_name"] = "skycdtest", ["client_version"] = "1" });
+        return plugin;
+    }
 
     [Theory]
     [InlineData("AniDbId", "22")]
@@ -217,7 +224,7 @@ public class AniDbMetadataPluginTests
     public async Task MissingClientRegistrationFailsBeforeRequest()
     {
         var http = new StubMetadataHttpClient("");
-        var plugin = new AniDbMetadataPlugin(http, new RecordingTranslationRegistry(), null, null);
+        var plugin = new AniDbMetadataPlugin(http, new RecordingTranslationRegistry());
         await Assert.ThrowsAsync<AniDbClientRequiredException>(() => plugin
             .GatherAsync(MetadataTarget.Url("https://anidb.net/anime/1"),
                 OnlineMetadataTestRequest.VideoProperties(), CancellationToken.None));
