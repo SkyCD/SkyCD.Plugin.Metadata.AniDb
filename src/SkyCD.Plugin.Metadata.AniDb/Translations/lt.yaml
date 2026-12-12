@@ -12,10 +12,18 @@ exceptions:
             ani_db_response_exception: "AniDB atmetė užklausą arba grąžino netikėtą atsakymą."
 window:
   options:
-    group: "Įskiepiai"
-    client_name: "Kliento vardas"
-    client_version: "Kliento versija"
-    registration_hint: "Įveskite registruoto AniDB HTTP API kliento vardą ir versiją."
+    group: "Papildiniai"
+    title: "Anime informacija iš AniDB"
+    description: "SkyCD gali atsisiųsti serijų skaičių, studijų pavadinimus ir aprašymus iš AniDB."
+    registration:
+      title: "Užregistruokite AniDB klientą"
+      hint: "Prisijunkite prie AniDB ir užregistruokite HTTP API klientą. Jei jau turite klientą, toliau įveskite jo vardą ir versiją."
+      link: "Atverti AniDB kliento registraciją"
+    connection:
+      title: "Susiekite SkyCD su AniDB"
+      hint: "Nukopijuokite vardą ir versiją iš AniDB kliento registracijos puslapio ir pasirinkite „Įrašyti“."
+      client_name: "Kliento vardas"
+      client_version: "Kliento versija"
 message:
   options:
     invalid_client: "Įveskite kliento vardą ir teigiamą sveikąjį versijos numerį arba išvalykite abu laukus."

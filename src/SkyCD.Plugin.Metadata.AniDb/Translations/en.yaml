@@ -13,9 +13,17 @@ exceptions:
 window:
   options:
     group: "Plugins"
-    client_name: "Client name"
-    client_version: "Client version"
-    registration_hint: "Enter the name and version of your registered AniDB HTTP API client."
+    title: "Anime details from AniDB"
+    description: "SkyCD can download episode counts, studios, and summaries from AniDB."
+    registration:
+      title: "Get an AniDB client"
+      hint: "Sign in to AniDB and register an HTTP API client. If you already have one, use its name and version below."
+      link: "Open AniDB client registration"
+    connection:
+      title: "Connect SkyCD to AniDB"
+      hint: "Copy the name and version from your AniDB client registration, then select Save."
+      client_name: "Client name"
+      client_version: "Client version"
 message:
   options:
     invalid_client: "Enter a client name and a positive whole-number version, or clear both fields."
