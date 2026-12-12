@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.IO.Compression;
+using System.Text;
 using System.Linq;
 using System.Net;
 using System.Net.Http;
@@ -31,9 +33,9 @@ internal static class OnlineMetadataTestRequest
     };
 }
 
-internal sealed class StubMetadataHttpClient(Func<string, string?> handler) : IHttpClient
+internal sealed class StubMetadataHttpClient(Func<string, string?> handler, bool gzip = false) : IHttpClient
 {
-    public StubMetadataHttpClient(string body) : this(_ => body)
+    public StubMetadataHttpClient(string body, bool gzip = false) : this(_ => body, gzip)
     {
     }
 
@@ -49,8 +51,20 @@ internal sealed class StubMetadataHttpClient(Func<string, string?> handler) : IH
         var body = handler(request.RequestUri!.OriginalString);
         return Task.FromResult(body is null
             ? new HttpResponseMessage(HttpStatusCode.ServiceUnavailable)
-            : new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(body) });
+            : new HttpResponseMessage(HttpStatusCode.OK) { Content = CreateContent(body) });
     }
+    private HttpContent CreateContent(string body)
+    {
+        if (!gzip)
+            return new StringContent(body);
+
+        using var buffer = new MemoryStream();
+        using (var compressor = new GZipStream(buffer, CompressionMode.Compress, leaveOpen: true))
+            compressor.Write(Encoding.UTF8.GetBytes(body));
+
+        return new ByteArrayContent(buffer.ToArray());
+    }
+
 }
 
 internal static class OnlineMetadataDiscovery
