@@ -18,8 +18,8 @@ internal sealed class AniDbApi(IHttpClient http)
     public Task<XElement> ReadTitlesAsync(CancellationToken cancellationToken) =>
         ReadAsync(TitleDumpUrl, RequestInterval, cancellationToken);
 
-    public Task<XElement> ReadAnimeAsync(string client, int version, string id, CancellationToken cancellationToken) =>
-        ReadAsync($"http://api.anidb.net:9001/httpapi?request=anime&client={Uri.EscapeDataString(client)}&clientver={version}&protover=1&aid={id}",
+    public Task<XElement> ReadAnimeAsync(string id, CancellationToken cancellationToken) =>
+        ReadAsync($"http://api.anidb.net:9001/httpapi?request=anime&client=skycd&clientver=1&protover=1&aid={id}",
             RequestInterval, cancellationToken);
 
     private async Task<XElement> ReadAsync(string url, TimeSpan interval, CancellationToken cancellationToken)

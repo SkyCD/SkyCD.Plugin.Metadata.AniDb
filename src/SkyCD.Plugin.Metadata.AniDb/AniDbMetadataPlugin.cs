@@ -1,5 +1,3 @@
-using SkyCD.Plugin.Metadata.AniDb.Configuration;
-using SkyCD.SDK.Capabilities.Configuration;
 using SkyCD.Plugin.Metadata.AniDb.Exceptions;
 using SkyCD.SDK.Localization;
 using SkyCD.SDK.Properties;
@@ -19,7 +17,7 @@ using SkyCD.Plugin.Metadata.AniDb.Sources;
 namespace SkyCD.Plugin.Metadata.AniDb;
 
 /// <summary>Finds anime titles in the AniDB title dump and retrieves records through the AniDB HTTP API.</summary>
-public sealed class AniDbMetadataPlugin : IProvidesMetadataSuggestions, IPluginSettingsConsumer
+public sealed class AniDbMetadataPlugin : IProvidesMetadataSuggestions
 {
     /// <summary>Stable source id shared with saved GenDesc settings and template variables.</summary>
     public const string SourceIdValue = "anidb";
@@ -28,7 +26,6 @@ public sealed class AniDbMetadataPlugin : IProvidesMetadataSuggestions, IPluginS
 
     private readonly AniDbApi api;
     private readonly AniDbTitleIndex titleIndex;
-    private volatile AniDbClientSettings? clientSettings = AniDbClientSettings.Default;
 
     public AniDbMetadataPlugin(IHttpClient http, ITranslationRegistry registry)
     {
@@ -39,9 +36,6 @@ public sealed class AniDbMetadataPlugin : IProvidesMetadataSuggestions, IPluginS
         registry.RegisterCatalog(new EmbeddedTranslationCatalog(typeof(AniDbMetadataPlugin).Assembly,
             "SkyCD.Plugin.Metadata.AniDb.Translations."));
     }
-
-    public void ApplySettings(IReadOnlyDictionary<string, string?> settings) =>
-        clientSettings = AniDbClientSettings.Read(settings);
 
     public string SourceId => SourceIdValue;
 
@@ -102,13 +96,10 @@ public sealed class AniDbMetadataPlugin : IProvidesMetadataSuggestions, IPluginS
         var textProperties = properties.Where(pair => pair.Value is string)
             .ToDictionary(pair => pair.Key, pair => (string)pair.Value, StringComparer.OrdinalIgnoreCase);
         var url = ResolveUrl(target, textProperties) ?? throw new UnsupportedLookupException();
-        if (clientSettings is not { } client)
-            throw new AniDbClientRequiredException(url);
-
         var id = ReadPathId(new Uri(url))!;
         try
         {
-            var anime = await api.ReadAnimeAsync(client.Name, client.Version, id, cancellationToken).ConfigureAwait(false);
+            var anime = await api.ReadAnimeAsync(id, cancellationToken).ConfigureAwait(false);
             if (anime.Name != "anime" || ReadId((string?)anime.Attribute("id")) != id)
                 throw new AniDbResponseException(url, anime.Name == "error" ? anime.Value.Trim() : string.Empty);
 

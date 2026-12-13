@@ -5,6 +5,7 @@ using System.Linq;
 using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
+using SkyCD.SDK.Capabilities.Configuration;
 using SkyCD.SDK.Capabilities.Media;
 using SkyCD.Plugin.Runtime.Factories;
 using Xunit;
@@ -14,16 +15,12 @@ namespace SkyCD.Plugin.Metadata.AniDb.Tests;
 
 public class AniDbMetadataPluginTests
 {
-    private const string ApiUrl = "http://api.anidb.net:9001/httpapi?request=anime&client=skycdtest&clientver=1&protover=1&aid=";
+    private const string ApiUrl = "http://api.anidb.net:9001/httpapi?request=anime&client=skycd&clientver=1&protover=1&aid=";
     private static AniDbMetadataPlugin Plugin(StubMetadataHttpClient? http = null) =>
-        CreateConfiguredPlugin(http ?? new StubMetadataHttpClient(""));
+        CreatePlugin(http ?? new StubMetadataHttpClient(""));
 
-    internal static AniDbMetadataPlugin CreateConfiguredPlugin(SkyCD.SDK.Capabilities.Networking.IHttpClient http)
-    {
-        var plugin = new AniDbMetadataPlugin(http, new RecordingTranslationRegistry());
-        plugin.ApplySettings(new Dictionary<string, string?> { ["client_name"] = "skycdtest", ["client_version"] = "1" });
-        return plugin;
-    }
+    internal static AniDbMetadataPlugin CreatePlugin(SkyCD.SDK.Capabilities.Networking.IHttpClient http) =>
+        new(http, new RecordingTranslationRegistry());
 
     [Theory]
     [InlineData("AniDbId", "22")]
@@ -225,7 +222,6 @@ public class AniDbMetadataPluginTests
     {
         var http = new StubMetadataHttpClient(OnlineMetadataFixtures.Read("anidb-anime.xml"));
         var plugin = new AniDbMetadataPlugin(http, new RecordingTranslationRegistry());
-        plugin.ApplySettings(new Dictionary<string, string?>());
         var properties = OnlineMetadataTestRequest.VideoProperties();
 
         await plugin.GatherAsync(MetadataTarget.Url("https://anidb.net/anime/22"), properties, CancellationToken.None);
@@ -235,15 +231,11 @@ public class AniDbMetadataPluginTests
     }
 
     [Fact]
-    public async Task IncompleteClientOverrideFailsBeforeRequest()
+    public void DiscoveryDoesNotExposePluginConfiguration()
     {
-        var http = new StubMetadataHttpClient("");
-        var plugin = new AniDbMetadataPlugin(http, new RecordingTranslationRegistry());
-        plugin.ApplySettings(new Dictionary<string, string?> { ["client_name"] = "custom-client" });
-        await Assert.ThrowsAsync<AniDbClientRequiredException>(() => plugin
-            .GatherAsync(MetadataTarget.Url("https://anidb.net/anime/1"),
-                OnlineMetadataTestRequest.VideoProperties(), CancellationToken.None));
-        Assert.Empty(http.Requests);
+        var plugin = new DiscoveredPluginFactory().BuildFromAssembly(typeof(AniDbMetadataPlugin).Assembly);
+
+        Assert.DoesNotContain(plugin.Capabilities, capability => capability is IPluginConfigurationCapability or IPluginSettingsConsumer);
     }
 
     [Fact]
