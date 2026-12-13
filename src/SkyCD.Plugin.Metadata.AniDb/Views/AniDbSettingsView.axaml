@@ -1,0 +1,27 @@
+<ScrollViewer xmlns="https://github.com/avaloniaui"
+              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+              x:Class="SkyCD.Plugin.Metadata.AniDb.Views.AniDbSettingsView">
+    <StackPanel Spacing="{DynamicResource SkySpaceSm}">
+        <Grid ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto"
+              ColumnSpacing="{DynamicResource SkySpaceMd}" RowSpacing="{DynamicResource SkySpaceSm}">
+            <Label x:Name="ClientNameLabel" Target="{Binding #ClientName}" VerticalAlignment="Center" />
+            <TextBox x:Name="ClientName" Grid.Column="1" />
+            <Label x:Name="ClientVersionLabel" Target="{Binding #ClientVersion}"
+                   Grid.Row="1" VerticalAlignment="Center" />
+            <TextBox x:Name="ClientVersion" Grid.Row="1" Grid.Column="1" />
+            <Button x:Name="TestConnection" Grid.Row="1" Grid.Column="2"
+                    Classes="text-action" VerticalAlignment="Center" />
+        </Grid>
+        <TextBlock x:Name="Status" TextWrapping="Wrap" IsVisible="False"
+                   AutomationProperties.LiveSetting="Polite" />
+        <TextBlock x:Name="Description" TextWrapping="Wrap" />
+        <TextBlock TextWrapping="Wrap">
+            <Run x:Name="RegistrationBefore" />
+            <InlineUIContainer BaselineAlignment="TextBottom">
+                <HyperlinkButton x:Name="RegistrationLink" NavigateUri="https://anidb.net/software/add"
+                                 Padding="0" Foreground="{DynamicResource ThemeForegroundBrush}" />
+            </InlineUIContainer>
+            <Run x:Name="RegistrationAfter" />
+        </TextBlock>
+    </StackPanel>
+</ScrollViewer>
