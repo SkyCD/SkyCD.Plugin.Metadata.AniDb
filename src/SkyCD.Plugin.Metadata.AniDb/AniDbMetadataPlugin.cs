@@ -1,3 +1,4 @@
+using SkyCD.SDK.Services;
 using SkyCD.Plugin.Metadata.AniDb.Exceptions;
 using SkyCD.SDK.Localization;
 using SkyCD.SDK.Properties;
@@ -27,7 +28,7 @@ public sealed class AniDbMetadataPlugin : IProvidesMetadataSuggestions
     private readonly AniDbApi api;
     private readonly AniDbTitleIndex titleIndex;
 
-    public AniDbMetadataPlugin(IHttpClient http, ITranslationRegistry registry)
+    public AniDbMetadataPlugin(IHttpClient http, ITranslationService registry)
     {
         ArgumentNullException.ThrowIfNull(http);
         api = new(http);

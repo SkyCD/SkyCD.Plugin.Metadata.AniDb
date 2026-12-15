@@ -20,7 +20,7 @@ public class AniDbMetadataPluginTests
         CreatePlugin(http ?? new StubMetadataHttpClient(""));
 
     internal static AniDbMetadataPlugin CreatePlugin(SkyCD.SDK.Capabilities.Networking.IHttpClient http) =>
-        new(http, new RecordingTranslationRegistry());
+        new(http, new RecordingTranslationService());
 
     [Theory]
     [InlineData("AniDbId", "22")]
@@ -221,7 +221,7 @@ public class AniDbMetadataPluginTests
     public async Task FreshInstallUsesTheRegisteredSkyCdClient()
     {
         var http = new StubMetadataHttpClient(OnlineMetadataFixtures.Read("anidb-anime.xml"));
-        var plugin = new AniDbMetadataPlugin(http, new RecordingTranslationRegistry());
+        var plugin = new AniDbMetadataPlugin(http, new RecordingTranslationService());
         var properties = OnlineMetadataTestRequest.VideoProperties();
 
         await plugin.GatherAsync(MetadataTarget.Url("https://anidb.net/anime/22"), properties, CancellationToken.None);
