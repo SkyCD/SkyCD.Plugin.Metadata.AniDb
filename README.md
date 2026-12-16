@@ -9,8 +9,8 @@
 Fills in the missing details of your anime episode files from [AniDB](https://anidb.net), the free
 community database of anime series. A file cataloged as `[SubGroup] Show Name - 07 [1080p].mkv` comes
 back with the series title, the episode count, the running time, the studio, the director, the voice
-cast, the year, the AniDB rating and the synopsis stored on the catalog entry, so searching, sorting
-and description writing work on real values instead of a file name. Only the entry title, or an AniDB
+cast, the year, the AniDB rating and the synopsis stored on the catalog entry, so searching and
+sorting work on real values instead of a file name. Only the entry title, or an AniDB
 number already stored on the entry, leaves your computer, and only as a lookup request to anidb.net.
 
 ## What it needs
@@ -24,14 +24,18 @@ number already stored on the entry, leaves your computer, and only as a lookup r
 - AniDB numbers captured by the **NFO Sidecar Metadata** plugin (an `.nfo` sidecar is the small XML
   text file many tools write next to a video) are reused directly, so no title search runs.
 
+The plugin adds no window of its own. It answers the **Fill missing data** wizard and the description
+pass, and it never contacts anidb.net until one of them asks.
+
 ## Installation
 
 ### From the SkyCD marketplace (recommended)
 
 1. Open SkyCD and go to **Options → Plugins**.
 2. Search for "AniDB Metadata" in the marketplace and choose **Install**.
-3. SkyCD activates the plugin; restart is not required. Version 0.1.5 and newer need SkyCD 3.0.3 or
-   newer.
+3. SkyCD activates the plugin; restart is not required.
+
+Version 0.1.5 and newer need SkyCD 3.0.3 or newer.
 
 ### Manual installation
 
@@ -53,8 +57,8 @@ Releases also feed the marketplace:
    automatically** step asks every installed metadata source for the fields that are still empty.
 3. AniDB searches for the series by title. It uses the entry's `Title` property when there is one, and
    the file name without its extension otherwise, so a messy release name such as
-   `[SubGroup] Show Name - 07 [1080p]` needs a clean `Title` first, for example `Frieren: Beyond
-   Journey's End`.
+   `[SubGroup] Show Name - 07 [1080p]` needs a clean `Title` first, for example
+   `Frieren: Beyond Journey's End`.
 4. A single match is saved without asking. When several series share the title, the wizard lists the
    candidates for you to choose, and you can type a number straight into the **AniDB ID** box. Leaving
    that box blank skips AniDB for that file.
@@ -87,7 +91,7 @@ After that, requests to AniDB are spaced at least four seconds apart.
 ### When nothing happens
 
 - The entry is not a video file, or its file type is unknown: it is skipped and no request is made.
-- The entry carries no anime evidence: it is skipped, nothing is sent.
+- The entry has nothing that marks it as anime: it is skipped and nothing is sent.
 - AniDB is unreachable, slow or offline: only that file's lookup fails, the wizard reports how many
   files could not be updated, and the remaining fields are still offered for manual entry. The catalog
   keeps the details it already had.
