@@ -110,7 +110,3 @@ After that, requests to AniDB are spaced at least four seconds apart.
   and `dotnet test tests/SkyCD.Plugin.Metadata.AniDb.Tests/SkyCD.Plugin.Metadata.AniDb.Tests.csproj -c Release`.
 - Releases: bump `<Version>` in the project file, merge, then tag the commit as `v<version>`. GitHub
   Actions packs the plugin, publishes it to GitHub Packages and attaches the `.nupkg` to the release.
-
-## License
-
-[MIT](LICENSE).
