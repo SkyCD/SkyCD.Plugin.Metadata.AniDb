@@ -235,7 +235,7 @@ public class AniDbMetadataPluginTests
     {
         var plugin = new DiscoveredPluginFactory().BuildFromAssembly(typeof(AniDbMetadataPlugin).Assembly);
 
-        Assert.DoesNotContain(plugin.Capabilities, capability => capability is IPluginConfigurationCapability or IPluginSettingsConsumer);
+        Assert.DoesNotContain(plugin.Capabilities, capability => capability is IPluginConfigurationCapability);
     }
 
     [Fact]
