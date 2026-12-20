@@ -28,7 +28,7 @@ public sealed class SharedHttpClientTests
         var network = new TestNetworkAvailability(false);
         var http = new SharedHttpClient(client, TimeProvider.System, HostVersion, network);
         var plugin = AniDbMetadataPluginTests.CreatePlugin(http);
-        var request = MetadataTarget.Url("https://anidb.net/anime/1");
+        var request = new MetadataGatheringInput { Path = "https://anidb.net/anime/1" };
         using var cancellation = new CancellationTokenSource();
 
         var pending = plugin.GatherAsync(request, OnlineMetadataTestRequest.VideoProperties(), cancellation.Token);
@@ -51,7 +51,7 @@ public sealed class SharedHttpClientTests
         Assert.Contains("503", failure.Message);
         var httpError = Assert.IsType<HttpRequestException>(failure.InnerException);
         Assert.Equal(HttpStatusCode.ServiceUnavailable, httpError.StatusCode);
-        Assert.Equal(request.Value, failure.SourceUrl);
+        Assert.Equal(request.Path, failure.SourceUrl);
         Assert.Equal(2, handler.RequestCount);
     }
 

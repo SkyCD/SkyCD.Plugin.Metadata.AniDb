@@ -60,12 +60,12 @@ public sealed class AniDbMetadataPlugin : IProvidesMetadataSuggestions
         return titleIndex.FindAsync(title, cancellationToken);
     }
 
-    internal string? ResolveUrl(MetadataTarget target, IDictionary<string, string>? properties = null)
+    internal string? ResolveUrl(MetadataGatheringInput input, IDictionary<string, string>? properties = null)
     {
-        if (target.Kind == MetadataTargetKind.Url && MetadataTarget.MatchesHost(target.Value, Hosts) &&
-            ReadPathId(new Uri(target.Value!)) is not null)
+        if (MatchesHost(input.Path, Hosts) &&
+            ReadPathId(new Uri(input.Path!)) is not null)
         {
-            return target.Value;
+            return input.Path;
         }
 
         return (ReadStoredId(properties, "AniDbId") ?? ReadStoredId(properties, "ScannedAniDbId")) is { } id
@@ -73,16 +73,12 @@ public sealed class AniDbMetadataPlugin : IProvidesMetadataSuggestions
             : null;
     }
 
-    public Task<MetadataGatheringResult> GatherAsync(MetadataTarget target, IDictionary<string, object> properties,
-        CancellationToken cancellationToken) =>
-        GatherAsync(target, properties, null, cancellationToken);
-
-    public async Task<MetadataGatheringResult> GatherAsync(MetadataTarget target, IDictionary<string, object> properties,
-        MetadataGatheringInput? input, CancellationToken cancellationToken)
+    public async Task<MetadataGatheringResult> GatherAsync(MetadataGatheringInput input, IDictionary<string, object> properties,
+        CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(target);
+        ArgumentNullException.ThrowIfNull(input);
         cancellationToken.ThrowIfCancellationRequested();
-        var mimeType = input?.MimeType
+        var mimeType = input.MimeType
                        ?? (properties.TryGetValue(KnownPropertyKeys.MimeType, out var publishedMime) ? publishedMime as string : null)
                        ?? (properties.TryGetValue("ContentType", out var legacyMime) ? legacyMime as string : null);
         if (!MediaTypeHeaderValue.TryParse(mimeType, out var contentType) ||
@@ -95,7 +91,7 @@ public sealed class AniDbMetadataPlugin : IProvidesMetadataSuggestions
 
         var textProperties = properties.Where(pair => pair.Value is string)
             .ToDictionary(pair => pair.Key, pair => (string)pair.Value, StringComparer.OrdinalIgnoreCase);
-        var url = ResolveUrl(target, textProperties) ?? throw new UnsupportedLookupException();
+        var url = ResolveUrl(input, textProperties) ?? throw new UnsupportedLookupException();
         var id = ReadPathId(new Uri(url))!;
         try
         {
@@ -135,4 +131,13 @@ public sealed class AniDbMetadataPlugin : IProvidesMetadataSuggestions
         uri.AbsolutePath.StartsWith("/anime/", StringComparison.OrdinalIgnoreCase)
             ? ReadId(uri.AbsolutePath["/anime/".Length..].TrimEnd('/'))
             : null;
+
+    private static bool MatchesHost(string? url, string[] hosts)
+    {
+        if (url is null || !Flurl.Url.IsValid(url)) return false;
+        var parsed = new Uri(url);
+        return (parsed.Scheme == Uri.UriSchemeHttp || parsed.Scheme == Uri.UriSchemeHttps) &&
+            hosts.Any(host => parsed.Host.Equals(host, StringComparison.OrdinalIgnoreCase) ||
+                parsed.Host.EndsWith("." + host, StringComparison.OrdinalIgnoreCase));
+    }
 }
