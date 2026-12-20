@@ -11,7 +11,6 @@ using System.Net.Http.Headers;
 using System.Threading;
 using System.Threading.Tasks;
 using SkyCD.SDK.Capabilities.Media;
-using SkyCD.SDK.Capabilities.Networking;
 using SkyCD.Plugin.Metadata.AniDb.Parsing;
 using SkyCD.Plugin.Metadata.AniDb.Sources;
 
@@ -28,7 +27,7 @@ public sealed class AniDbMetadataPlugin : IProvidesMetadataSuggestions
     private readonly AniDbApi api;
     private readonly AniDbTitleIndex titleIndex;
 
-    public AniDbMetadataPlugin(IHttpClient http, ITranslationService registry)
+    public AniDbMetadataPlugin(IHttpClientService http, ITranslationService registry)
     {
         ArgumentNullException.ThrowIfNull(http);
         api = new(http);

@@ -6,11 +6,11 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Xml;
 using System.Xml.Linq;
-using SkyCD.SDK.Capabilities.Networking;
+using SkyCD.SDK.Services;
 
 namespace SkyCD.Plugin.Metadata.AniDb.Sources;
 
-internal sealed class AniDbApi(IHttpClient http)
+internal sealed class AniDbApi(IHttpClientService http)
 {
     internal const string TitleDumpUrl = "https://anidb.net/api/anime-titles.xml.gz";
     private static readonly TimeSpan RequestInterval = TimeSpan.FromSeconds(4);
