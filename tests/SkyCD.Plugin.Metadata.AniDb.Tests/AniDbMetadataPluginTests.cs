@@ -34,7 +34,7 @@ public class AniDbMetadataPluginTests
         properties[key] = id;
 
         properties.Remove("ContentType");
-        using var input = new MetadataGatheringInput { Query = "Example", MimeType = "video/mp4" };
+        using var input = new MetadataGatheringInput { MimeType = "video/mp4" };
         var result = await Plugin(http)
             .GatherAsync(input, properties, CancellationToken.None);
 
@@ -94,7 +94,7 @@ public class AniDbMetadataPluginTests
     public async Task CatalogLookupSkipsTitleSearchWithoutConfirmedId()
     {
         var http = new StubMetadataHttpClient("");
-        var target = new MetadataGatheringInput { Query = "Example" };
+        var target = new MetadataGatheringInput();
         var properties = OnlineMetadataTestRequest.VideoProperties();
         properties["FileName"] = "Example.mkv";
 
@@ -112,7 +112,7 @@ public class AniDbMetadataPluginTests
     public async Task GatherSkipsIneligibleFilesBeforeMakingRequests(string? contentType, bool direct)
     {
         var http = new StubMetadataHttpClient("");
-        var target = direct ? new MetadataGatheringInput { Path = "https://anidb.net/anime/1" } : new MetadataGatheringInput { Query = "Example Film" };
+        var target = direct ? new MetadataGatheringInput { Path = "https://anidb.net/anime/1" } : new MetadataGatheringInput();
         var properties = new Dictionary<string, object>();
         if (contentType is not null) properties["ContentType"] = contentType;
 
@@ -125,7 +125,7 @@ public class AniDbMetadataPluginTests
     [Fact]
     public void StoredIdResolvesWithATitleTarget()
     {
-        var request = new MetadataGatheringInput { Query = "An ambiguous title" };
+        var request = new MetadataGatheringInput();
         var properties = new Dictionary<string, string> { ["AniDbId"] = "1" };
 
         Assert.Equal("https://anidb.net/anime/1", Plugin().ResolveUrl(request, properties));
@@ -148,7 +148,7 @@ public class AniDbMetadataPluginTests
     [Fact]
     public void EmptyRequestResolvesNothing()
     {
-        Assert.Null(Plugin().ResolveUrl(new MetadataGatheringInput { Query = "" }));
+        Assert.Null(Plugin().ResolveUrl(new MetadataGatheringInput()));
     }
 
     [Fact]
@@ -186,9 +186,8 @@ public class AniDbMetadataPluginTests
     {
         var http = new StubMetadataHttpClient(OnlineMetadataFixtures.Read("anidb-titles.xml"));
         var plugin = Plugin(http);
-        var target = url is null ? new MetadataGatheringInput { Query = "Neon Genesis Evangelion" } : new MetadataGatheringInput { Path = url };
+        var target = url is null ? new MetadataGatheringInput() : new MetadataGatheringInput { Path = url };
         var properties = OnlineMetadataTestRequest.VideoProperties();
-        properties["Query"] = "Neon Genesis Evangelion";
 
         var result = await Assert.ThrowsAsync<UnsupportedLookupException>(() =>
             plugin.GatherAsync(target, properties, CancellationToken.None));
