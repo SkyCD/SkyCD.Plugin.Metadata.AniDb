@@ -19,7 +19,7 @@ public class AniDbMetadataPluginTests
     private static AniDbMetadataPlugin Plugin(StubMetadataHttpClient? http = null) =>
         CreatePlugin(http ?? new StubMetadataHttpClient(""));
 
-    internal static AniDbMetadataPlugin CreatePlugin(SkyCD.SDK.Capabilities.Networking.IHttpClient http) =>
+    internal static AniDbMetadataPlugin CreatePlugin(SkyCD.SDK.Services.IHttpClientService http) =>
         new(http, new RecordingTranslationService());
 
     [Theory]
