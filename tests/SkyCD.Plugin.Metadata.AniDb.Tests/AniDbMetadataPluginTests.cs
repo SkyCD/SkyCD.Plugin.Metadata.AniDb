@@ -5,8 +5,8 @@ using System.Linq;
 using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
-using SkyCD.SDK.Capabilities.Configuration;
-using SkyCD.SDK.Capabilities.Media;
+using SkyCD.SDK.UI.Configuration;
+using SkyCD.SDK.Scanning.Metadata.Gathering;
 using SkyCD.Plugin.Runtime.Factories;
 using Xunit;
 using SkyCD.TestSupport;
@@ -19,7 +19,7 @@ public class AniDbMetadataPluginTests
     private static AniDbMetadataPlugin Plugin(StubMetadataHttpClient? http = null) =>
         CreatePlugin(http ?? new StubMetadataHttpClient(""));
 
-    internal static AniDbMetadataPlugin CreatePlugin(SkyCD.SDK.Services.IHttpClientService http) =>
+    internal static AniDbMetadataPlugin CreatePlugin(SkyCD.SDK.Networking.IHttpClientService http) =>
         new(http, new RecordingTranslationService());
 
     [Theory]
@@ -257,7 +257,7 @@ public class AniDbMetadataPluginTests
 
         Assert.Equal("skycd.metadata-anidb", plugin.Id);
         var capability = Assert.IsType<AniDbMetadataPlugin>(
-            Assert.Single(plugin.Capabilities.OfType<IMetadataGatherer>()));
+            Assert.Single(plugin.Capabilities.OfType<IMetadataGathererCapability>()));
         Assert.Equal("anidb", capability.SourceId);
         Assert.Contains("anidb.net", capability.KnownHosts);
     }

@@ -1,7 +1,7 @@
-using SkyCD.SDK.Services;
-using SkyCD.Plugin.Metadata.AniDb.Exceptions;
 using SkyCD.SDK.Localization;
-using SkyCD.SDK.Properties;
+using SkyCD.SDK.Networking;
+using SkyCD.Plugin.Metadata.AniDb.Exceptions;
+using SkyCD.SDK.Database.Catalog.Properties;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -10,14 +10,15 @@ using System.Linq;
 using System.Net.Http.Headers;
 using System.Threading;
 using System.Threading.Tasks;
-using SkyCD.SDK.Capabilities.Media;
+using SkyCD.SDK.Scanning.Metadata.Gathering;
+using SkyCD.SDK.Scanning.Metadata.Suggestions;
 using SkyCD.Plugin.Metadata.AniDb.Parsing;
 using SkyCD.Plugin.Metadata.AniDb.Sources;
 
 namespace SkyCD.Plugin.Metadata.AniDb;
 
 /// <summary>Finds anime titles in the AniDB title dump and retrieves records through the AniDB HTTP API.</summary>
-public sealed class AniDbMetadataPlugin : IProvidesMetadataSuggestions
+public sealed class AniDbMetadataPlugin : IMetadataSuggestionsCapability
 {
     /// <summary>Stable source id shared with saved GenDesc settings and template variables.</summary>
     public const string SourceIdValue = "anidb";
@@ -45,17 +46,17 @@ public sealed class AniDbMetadataPlugin : IProvidesMetadataSuggestions
 
     public string ProviderIdProperty => "AniDbId";
 
-    public Task<IReadOnlyList<OnlineMetadataCandidate>> SuggestAsync(string fileName,
+    public Task<IReadOnlyList<MetadataSuggestion>> SuggestAsync(string fileName,
         IReadOnlyDictionary<string, string> properties, CancellationToken cancellationToken)
     {
         var title = properties.TryGetValue("Title", out var value) && !string.IsNullOrWhiteSpace(value)
             ? value.Trim()
             : Path.GetFileNameWithoutExtension(fileName);
         if (ReadId(properties.GetValueOrDefault("ScannedAniDbId")) is { } scannedId)
-            return Task.FromResult<IReadOnlyList<OnlineMetadataCandidate>>([new(scannedId, title, null, false)]);
+            return Task.FromResult<IReadOnlyList<MetadataSuggestion>>([new(scannedId, title, null, false)]);
 
         if (string.IsNullOrWhiteSpace(title) || !AnimeTitleLookup.HasAnimeClassification(properties))
-            return Task.FromResult<IReadOnlyList<OnlineMetadataCandidate>>([]);
+            return Task.FromResult<IReadOnlyList<MetadataSuggestion>>([]);
 
         return titleIndex.FindAsync(title, cancellationToken);
     }

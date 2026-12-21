@@ -4,17 +4,17 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using SkyCD.Plugin.Metadata.AniDb.Exceptions;
-using SkyCD.SDK.Capabilities.Media;
+using SkyCD.SDK.Scanning.Metadata.Suggestions;
 
 namespace SkyCD.Plugin.Metadata.AniDb.Sources;
 
 internal sealed class AniDbTitleIndex(AniDbApi api)
 {
     private readonly SemaphoreSlim gate = new(1);
-    private ILookup<string, OnlineMetadataCandidate>? titles;
+    private ILookup<string, MetadataSuggestion>? titles;
     private DateTimeOffset expiresAt;
 
-    public async Task<IReadOnlyList<OnlineMetadataCandidate>> FindAsync(string title, CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<MetadataSuggestion>> FindAsync(string title, CancellationToken cancellationToken)
     {
         await gate.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
@@ -28,7 +28,7 @@ internal sealed class AniDbTitleIndex(AniDbApi api)
                 titles = root.Elements("anime")
                     .Where(anime => AniDbMetadataPlugin.ReadId((string?)anime.Attribute("aid")) is not null)
                     .SelectMany(anime => anime.Elements("title"), (anime, alias) =>
-                        new OnlineMetadataCandidate(AniDbMetadataPlugin.ReadId((string?)anime.Attribute("aid"))!,
+                        new MetadataSuggestion(AniDbMetadataPlugin.ReadId((string?)anime.Attribute("aid"))!,
                             Normalize(alias.Value), null, true))
                     .ToLookup(candidate => candidate.Title, StringComparer.OrdinalIgnoreCase);
                 expiresAt = DateTimeOffset.UtcNow.AddDays(1);
